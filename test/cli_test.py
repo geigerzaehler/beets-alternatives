@@ -28,7 +28,7 @@ from .helper import (
     assert_symlink,
     control_stdin,
     convert_command,
-    touch_art,
+    set_mtime_after,
 )
 
 event_log_broken = pytest.mark.skipif(
@@ -483,7 +483,7 @@ class TestExternalArt(TestHelper):
         album.set_art(bytes(self.IMAGE_FIXTURE1))
         assert album.artpath
         artpath = Path(os.fsdecode(album.artpath))
-        touch_art(album.artpath, artpath)
+        set_mtime_after(album.artpath, artpath)
         album.store()
         self.runcli("alt", "update", "myexternal")
         assert_art_size(external_art_path_bytes)
@@ -503,7 +503,7 @@ class TestExternalArt(TestHelper):
         assert artpath.is_file()
 
         # Test that reformat is idempotent
-        touch_art(album.artpath, external_art_path)
+        set_mtime_after(album.artpath, external_art_path)
         mtime_1 = external_art_path.stat().st_mtime
         self.runcli("alt", "update", "myexternal")
         mtime_2 = external_art_path.stat().st_mtime
@@ -527,14 +527,14 @@ class TestExternalArt(TestHelper):
 
         album.set_art(bytes(self.IMAGE_FIXTURE1))
         assert album.artpath
-        touch_art(album.artpath, Path(os.fsdecode(album.artpath)))
+        set_mtime_after(album.artpath, album.artpath)
         album.store()
         self.runcli("alt", "update", "myexternal")
         assert_same_file_content(external_art_path, self.IMAGE_FIXTURE1)
 
         # Update art file
         album.set_art(bytes(self.IMAGE_FIXTURE2))
-        touch_art(album.artpath, Path(os.fsdecode(album.artpath)))
+        set_mtime_after(album.artpath, album.artpath)
         self.runcli("alt", "update", "myexternal")
         assert_same_file_content(external_art_path, self.IMAGE_FIXTURE2)
 
@@ -546,7 +546,7 @@ class TestExternalArt(TestHelper):
 
         # Test that art is not updated
         # Change dest timestamp to be newer than artpath
-        touch_art(album.artpath, external_art_path)
+        set_mtime_after(album.artpath, external_art_path)
         mtime_before = external_art_path.stat().st_mtime
         self.runcli("alt", "update", "myexternal")
         assert mtime_before == external_art_path.stat().st_mtime
@@ -588,6 +588,8 @@ class TestExternalArt(TestHelper):
         # database.
         # Assert that artwork is re-embedded.
         album.set_art(bytes(self.IMAGE_FIXTURE2))
+        assert album.artpath
+        set_mtime_after(item.path, album.artpath)
         self.runcli("alt", "update", "myexternal")
 
         item = album.items().get()
@@ -597,7 +599,7 @@ class TestExternalArt(TestHelper):
         # now set a maxwidth and verify the final image has the right
         # dimensions
         assert album.artpath
-        touch_art(item.path, Path(os.fsdecode(album.artpath)))
+        set_mtime_after(item.path, album.artpath)
         self.external_config["album_art_maxwidth"] = 1
         self.runcli("alt", "update", "myexternal")
         mediafile = MediaFile(self.get_path(item))
