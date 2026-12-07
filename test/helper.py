@@ -305,15 +305,6 @@ def convert_command(tag: str) -> str:
         raise RuntimeError(f"Unsupported system: {system}")
 
 
-def touch_art(source: bytes | Path, dest: Path):
-    """`touch` the dest file, but don't set mtime to the current
-    time since the tests run rather fast and item and art mtimes might
-    end up identical if the filesystem has low mtime granularity or
-    mtimes are cashed as laid out in
-        https://stackoverflow.com/a/14393315/3451198
-    Considering the interpreter startup time when running `beet alt
-    update <name>` in a real use-case, this should not obscure any
-    bugs.
-    """
-    item_mtime_alt = Path(os.fsdecode(source)).stat().st_mtime
-    os.utime(dest, (item_mtime_alt + 2, item_mtime_alt + 2))
+def set_mtime_after(reference: bytes | Path, target: bytes | Path):
+    mtime = Path(os.fsdecode(reference)).stat().st_mtime + 2
+    os.utime(target, (mtime, mtime))
