@@ -200,7 +200,7 @@ class TestHelper:
 
         log_line = "{collection}, {action}, {path}, {item.title}"
         if platform.system() == "Windows":
-            command = f'powershell -Command "Add-Content -Path \\"{hook_log}\\" -Value \\"{log_line}\\""'
+            command = f"powershell -Command \"Add-Content -Path '{hook_log}' -Value '{log_line}'\""
         else:
             command = f"bash -c 'echo \"{log_line}\" >> {hook_log}'"
 
