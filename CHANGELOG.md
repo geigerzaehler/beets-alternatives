@@ -1,6 +1,6 @@
 # Change Log
 
-## Unreleased
+## v0.14.6 - 2026-12-10
 
 - Drop support for Python <= 3.10
 
