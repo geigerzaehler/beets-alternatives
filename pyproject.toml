@@ -34,7 +34,7 @@ dev = [
   "pytest==9.2.0",
   "pytest-cov==7.1.0",
   "ruff==0.17.6",
-  "typeguard==4.6.1",
+  "typeguard==4.7.0",
   "pillow==13.0.0",
   "pytest-watcher==0.6.3",
   "tomli==2.5.0",
